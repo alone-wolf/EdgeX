@@ -318,6 +318,8 @@
     <string name="hint_shell_command">输入 Shell 命令…</string>
     <string name="label_run_as_root">以 Root 身份运行 (su)</string>
     <string name="desc_run_as_root">使用超级用户权限执行命令</string>
+    <string name="label_shell_show_toast">执行时显示 Toast</string>
+    <string name="desc_shell_show_toast">命令执行完成后弹出输出或错误提示</string>
     <string name="btn_save">保存</string>
     <string name="toast_shell_command_empty">请输入命令</string>
     <string name="toast_shell_command_saved">命令已保存</string>

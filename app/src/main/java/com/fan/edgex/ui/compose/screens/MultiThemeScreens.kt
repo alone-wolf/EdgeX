@@ -1015,7 +1015,7 @@ private fun Context.presentMultiStep(step: MultiActionStep): MultiActionStepPres
         step.code.startsWith("shell:") -> {
             MultiActionStepPresentation(
                 title = getString(R.string.action_shell_command),
-                subtitle = step.code.removePrefix("shell:").split(":", limit = 2).getOrNull(1).orEmpty(),
+                subtitle = com.fan.edgex.config.ShellCommandAction.parse(step.code)?.command.orEmpty(),
             )
         }
         step.code.startsWith("music_control:") -> {

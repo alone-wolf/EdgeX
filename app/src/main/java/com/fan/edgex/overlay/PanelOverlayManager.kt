@@ -486,7 +486,7 @@ private class PanelOverlayWindow(
         if (saved.isNotBlank() && saved != "Shell" && saved != "Shell Command" && saved != "Shell 命令") {
             return saved
         }
-        return action.removePrefix("shell:").split(":", limit = 2).getOrNull(1)?.trim()
+        return com.fan.edgex.config.ShellCommandAction.parse(action)?.command?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: shortTitle(action)
     }

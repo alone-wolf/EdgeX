@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.widget.Toast
 import com.fan.edgex.config.MultiActionStep
+import com.fan.edgex.config.ShellCommandAction
 import com.fan.edgex.utils.BrightnessLevelConverter
 import com.topjohnwu.superuser.Shell
 
@@ -161,11 +162,10 @@ object AppActionExecutor {
     }
 
     private fun executeShell(context: Context, action: String) {
-        val content = action.removePrefix("shell:")
-        val parts = content.split(":", limit = 2)
-        if (parts.size != 2) return
-        val runAsRoot = parts[0] == "true"
-        val command = parts[1].takeIf { it.isNotBlank() } ?: return
+        val parsed = ShellCommandAction.parse(action) ?: return
+        val runAsRoot = parsed.runAsRoot
+        val showToast = parsed.showToast
+        val command = parsed.command.takeIf { it.isNotBlank() } ?: return
         Thread {
             try {
                 val (success, output) = if (runAsRoot) {
@@ -179,13 +179,17 @@ object AppActionExecutor {
                     val out = process.inputStream.bufferedReader().readText().trim()
                     (process.waitFor() == 0) to out
                 }
-                val msg = output.take(200).ifBlank { if (success) "OK" else "Failed" }
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                if (showToast) {
+                    val msg = output.take(200).ifBlank { if (success) "OK" else "Failed" }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
                 }
             } catch (e: Exception) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    Toast.makeText(context, e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                if (showToast) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        Toast.makeText(context, e.message ?: "Error", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }.start()

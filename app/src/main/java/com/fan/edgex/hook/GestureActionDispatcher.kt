@@ -29,6 +29,7 @@ import com.fan.edgex.R
 import com.fan.edgex.config.ActionFlowStore
 import com.fan.edgex.config.AppConfig
 import com.fan.edgex.config.MultiActionStore
+import com.fan.edgex.config.ShellCommandAction
 import com.fan.edgex.config.ThemeColorResolver
 import com.fan.edgex.config.HookConfigSnapshot
 import com.fan.edgex.config.ConditionStore
@@ -793,14 +794,14 @@ internal class GestureActionDispatcher(
     }
 
     private fun doExecuteShellCommand(action: String, context: Context) {
-        val content = action.removePrefix("shell:")
-        val parts = content.split(":", limit = 2)
-        if (parts.size != 2) {
+        val parsed = ShellCommandAction.parse(action)
+        if (parsed == null) {
             showToast(context, ModuleRes.getString(R.string.toast_shell_invalid_format))
             return
         }
-        val runAsRoot = parts[0] == "true"
-        val command = parts[1]
+        val runAsRoot = parsed.runAsRoot
+        val showResultToast = parsed.showToast
+        val command = parsed.command
         if (command.isBlank()) {
             showToast(context, ModuleRes.getString(R.string.toast_empty_command))
             return
@@ -816,6 +817,7 @@ internal class GestureActionDispatcher(
         scheduleIdleUnbind()
         executor.execute(command, runAsRoot, object : IShellCallback.Stub() {
             override fun onResult(success: Boolean, output: String?) {
+                if (!showResultToast) return
                 if (success) {
                     output?.trim()?.takeIf { it.isNotBlank() }?.let {
                         showToast(context, it.take(200))

@@ -7,6 +7,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.fan.edgex.R
+import com.fan.edgex.config.ShellCommandAction
 import com.fan.edgex.config.getConfigString
 import com.fan.edgex.config.putConfigsSync
 
@@ -19,6 +20,7 @@ class ShellCommandActivity : AppCompatActivity() {
 
     private lateinit var editCommand: EditText
     private lateinit var checkRunAsRoot: CheckBox
+    private lateinit var checkShowToast: CheckBox
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +36,7 @@ class ShellCommandActivity : AppCompatActivity() {
 
         editCommand = findViewById(R.id.edit_command)
         checkRunAsRoot = findViewById(R.id.check_run_as_root)
+        checkShowToast = findViewById(R.id.check_show_toast)
 
         val prefKey = intent.getStringExtra("pref_key") ?: "unknown"
 
@@ -49,13 +52,10 @@ class ShellCommandActivity : AppCompatActivity() {
     }
 
     private fun parseAndFillExisting(action: String) {
-        // Format: shell:{runAsRoot}:{command}
-        // Example: shell:true:reboot or shell:false:echo hello
-        val parts = action.removePrefix("shell:").split(":", limit = 2)
-        if (parts.size == 2) {
-            checkRunAsRoot.isChecked = parts[0] == "true"
-            editCommand.setText(parts[1])
-        }
+        val parsed = ShellCommandAction.parse(action) ?: return
+        checkRunAsRoot.isChecked = parsed.runAsRoot
+        checkShowToast.isChecked = parsed.showToast
+        editCommand.setText(parsed.command)
     }
 
     private fun saveCommand(prefKey: String) {
@@ -70,9 +70,13 @@ class ShellCommandActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.toast_shell_su_warning), Toast.LENGTH_LONG).show()
         }
 
-        val runAsRoot = checkRunAsRoot.isChecked
+        val encoded = ShellCommandAction(
+            command = command,
+            runAsRoot = checkRunAsRoot.isChecked,
+            showToast = checkShowToast.isChecked,
+        ).encode()
         putConfigsSync(
-            prefKey to "shell:$runAsRoot:$command",
+            prefKey to encoded,
             "${prefKey}_label" to command,
             "${prefKey}_title" to command,
         )

@@ -754,7 +754,7 @@ private fun Context.appLabel(packageName: String): String? = runCatching {
 }.getOrNull()
 
 private fun Context.shellCommandTitle(action: String, savedLabel: String): String {
-    val command = action.removePrefix("shell:").split(":", limit = 2).getOrNull(1).orEmpty().trim()
+    val command = com.fan.edgex.config.ShellCommandAction.parse(action)?.command.orEmpty().trim()
     val saved = savedLabel.trim()
     return when {
         saved.isNotBlank() &&

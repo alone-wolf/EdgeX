@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fan.edgex.R
+import com.fan.edgex.config.ShellCommandAction
 import com.fan.edgex.config.getConfigString
 import com.fan.edgex.config.putConfigsSync
 import com.fan.edgex.ui.compose.theme.EdgeXRadius
@@ -38,19 +39,19 @@ fun ShellCommandSheet(
     val colors = LocalEdgeXColors.current
     var command by remember { mutableStateOf("") }
     var runAsRoot by remember { mutableStateOf(false) }
+    var showToast by remember { mutableStateOf(true) }
 
-    LaunchedEffect(open) {
+    LaunchedEffect(open, prefKey) {
         if (open) {
-            val existing = context.getConfigString(prefKey)
-            if (existing.startsWith("shell:")) {
-                val parts = existing.removePrefix("shell:").split(":", limit = 2)
-                if (parts.size == 2) {
-                    runAsRoot = parts[0] == "true"
-                    command = parts[1]
-                }
+            val parsed = ShellCommandAction.parse(context.getConfigString(prefKey))
+            if (parsed != null) {
+                runAsRoot = parsed.runAsRoot
+                showToast = parsed.showToast
+                command = parsed.command
             } else {
                 command = ""
                 runAsRoot = false
+                showToast = true
             }
         }
     }
@@ -83,6 +84,13 @@ fun ShellCommandSheet(
                 checked = runAsRoot,
                 onCheckedChange = { runAsRoot = it },
             )
+            EdgeXDivider()
+            EdgeXSwitchRow(
+                title = stringResource(R.string.label_shell_show_toast),
+                subtitle = stringResource(R.string.desc_shell_show_toast),
+                checked = showToast,
+                onCheckedChange = { showToast = it },
+            )
         }
         Spacer(modifier = Modifier.height(16.dp))
         Button(
@@ -95,8 +103,13 @@ fun ShellCommandSheet(
                 if (runAsRoot && containsSuCommand(trimmed)) {
                     Toast.makeText(context, context.getString(R.string.toast_shell_su_warning), Toast.LENGTH_LONG).show()
                 }
+                val encoded = ShellCommandAction(
+                    command = trimmed,
+                    runAsRoot = runAsRoot,
+                    showToast = showToast,
+                ).encode()
                 context.putConfigsSync(
-                    prefKey to "shell:$runAsRoot:$trimmed",
+                    prefKey to encoded,
                     "${prefKey}_label" to trimmed,
                     "${prefKey}_title" to trimmed,
                 )

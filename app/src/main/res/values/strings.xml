@@ -321,6 +321,8 @@
     <string name="hint_shell_command">Enter shell command…</string>
     <string name="label_run_as_root">Run as root (su)</string>
     <string name="desc_run_as_root">Execute command with superuser privileges</string>
+    <string name="label_shell_show_toast">Show toast on execution</string>
+    <string name="desc_shell_show_toast">Display command output or error messages as a toast</string>
     <string name="btn_save">Save</string>
     <string name="toast_shell_command_empty">Please enter a command</string>
     <string name="toast_shell_command_saved">Command saved</string>

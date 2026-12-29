@@ -102,6 +102,27 @@
                 android:layout_marginStart="32dp"
                 android:layout_marginTop="4dp" />
 
+            <!-- Show Toast Checkbox -->
+            <CheckBox
+                android:id="@+id/check_show_toast"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/label_shell_show_toast"
+                android:textColor="@color/ui_text_primary"
+                android:layout_marginTop="12dp"
+                android:buttonTint="@color/purple_500" />
+
+            <!-- Show Toast Description -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/desc_shell_show_toast"
+                android:textColor="@color/ui_text_secondary"
+                android:textSize="12sp"
+                android:layout_marginStart="32dp"
+                android:layout_marginTop="4dp" />
+
             <!-- Save Button -->
             <Button
                 android:id="@+id/btn_save"
